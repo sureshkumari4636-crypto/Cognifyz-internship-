@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Manipulation · HTML & CSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0f0f;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --gold: #c8a96e;
+    --gold-light: #e2c98a;
+    --rust: #b85c3a;
+    --sage: #6b8c73;
+    --shadow: rgba(15,15,15,0.12);
+    --shadow-deep: rgba(15,15,15,0.28);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200,169,110,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 85% 80%, rgba(107,140,115,0.15) 0%, transparent 60%),
+      var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8a96e' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 1;
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 760px; }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(200,169,110,0.35);
+    border-radius: 2rem;
+    backdrop-filter: blur(4px);
+    background: rgba(200,169,110,0.06);
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    font-weight: 300;
+    line-height: 1.75;
+    color: #444;
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+  }
+
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    border-radius: 0.4rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s ease;
+    font-family: inherit;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 4px 20px var(--shadow-deep);
+  }
+  .btn-primary:hover {
+    background: #2a2a2a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px var(--shadow-deep);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid rgba(15,15,15,0.3);
+  }
+  .btn-outline:hover {
+    border-color: var(--ink);
+    background: rgba(15,15,15,0.04);
+    transform: translateY(-2px);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #999;
+    animation: bounce 2s infinite;
+  }
+  .scroll-hint svg { width: 18px; opacity: 0.5; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* ── SECTION WRAPPER ── */
+  .section {
+    padding: 6rem 2rem;
+  }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .section-label span {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-desc {
+    font-size: 1rem;
+    font-weight: 300;
+    color: #555;
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 3rem;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(200,169,110,0.4), transparent);
+  }
+
+  /* ──────────────────────────────────────
+     GALLERY SECTION
+  ────────────────────────────────────── */
+  .gallery-section { background: var(--paper); }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .thumb-card {
+    position: relative;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    cursor: pointer;
+    aspect-ratio: 4/3;
+    box-shadow: 0 2px 12px var(--shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: var(--cream);
+  }
+
+  .thumb-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 32px var(--shadow-deep);
+    z-index: 2;
+  }
+
+  .thumb-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+    filter: saturate(0.85);
+  }
+  .thumb-card:hover img { transform: scale(1.06); filter: saturate(1); }
+
+  .thumb-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(15,15,15,0.7) 0%, transparent 55%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    display: flex;
+    align-items: flex-end;
+    padding: 1rem;
+  }
+  .thumb-card:hover .thumb-overlay { opacity: 1; }
+
+  .thumb-caption {
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .thumb-zoom-icon {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 32px;
+    height: 32px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: all 0.25s ease;
+    color: var(--ink);
+  }
+  .thumb-card:hover .thumb-zoom-icon { opacity: 1; transform: scale(1); }
+
+  /* LIGHTBOX */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.35s ease;
+  }
+  .lightbox.active { opacity: 1; visibility: visible; }
+
+  .lightbox-inner {
+    position: relative;
+    max-width: 820px;
+    width: 100%;
+    transform: scale(0.88) translateY(20px);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .lightbox.active .lightbox-inner { transform: scale(1) translateY(0); }
+
+  .lightbox-inner img {
+    width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: 1rem;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+    display: block;
+  }
+
+  .lightbox-caption {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.9rem;
+    font-weight: 300;
+    text-align: center;
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: -3rem;
+    right: 0;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .lightbox-close:hover { background: rgba(255,255,255,0.22); }
+
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .lightbox-nav:hover { background: rgba(255,255,255,0.25); }
+  .lightbox-prev { left: -3.5rem; }
+  .lightbox-next { right: -3.5rem; }
+
+  @media (max-width: 640px) {
+    .lightbox-prev, .lightbox-next { display: none; }
+    .lightbox-close { top: -2.5rem; }
+  }
+
+  /* ──────────────────────────────────────
+     SLIDESHOW SECTION
+  ────────────────────────────────────── */
+  .slideshow-section {
+    background: var(--cream);
+  }
+
+  .slideshow-wrapper {
+    position: relative;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 20px 60px var(--shadow-deep);
+    aspect-ratio: 16/8;
+    max-width: 880px;
+    margin: 0 auto;
+    background: #111;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .slide.active { opacity: 1; }
+
+  .slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .slide-text {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 3rem 2rem 2rem;
+    background: linear-gradient(to top, rgba(10,10,10,0.85) 0%, transparent 100%);
+    color: #fff;
+  }
+
+  .slide-text h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+
+  .slide-text p {
+    font-size: 0.85rem;
+    font-weight: 300;
+    opacity: 0.8;
+  }
+
+  /* Indicators */
+  .slide-indicators {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(15,15,15,0.25);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .dot.active {
+    background: var(--ink);
+    width: 28px;
+    border-radius: 4px;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: var(--gold);
+    animation: progress 4s linear infinite;
+    transform-origin: left;
+  }
+  @keyframes progress {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  /* Slide controls */
+  .slide-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .slide-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(15,15,15,0.2);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    transition: all 0.2s ease;
+    font-size: 0.9rem;
+  }
+  .slide-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    transform: scale(1.08);
+  }
+
+  /* ── FEATURE STRIP ── */
+  .features-strip {
+    padding: 4rem 2rem;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .features-strip .section-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .feature-item { text-align: center; padding: 1rem; }
+
+  .feature-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .feature-item h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+    color: var(--gold-light);
+  }
+
+  .feature-item p {
+    font-size: 0.85rem;
+    font-weight: 300;
+    opacity: 0.65;
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #0a0a0a;
+    color: rgba(255,255,255,0.55);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+  }
+
+  footer .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  footer p { font-size: 0.82rem; font-weight: 300; line-height: 1.7; margin-bottom: 0.3rem; }
+
+  footer .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+
+  footer .footer-links a {
+    color: rgba(255,255,255,0.4);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+  footer .footer-links a:hover { color: var(--gold); }
+
+  footer .copyright {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 1.5rem;
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+    opacity: 0.35;
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* responsive fixes */
+  @media (max-width: 600px) {
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 0.65rem; }
+    .slideshow-wrapper { aspect-ratio: 4/3; }
+    .slide-text h3 { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">✦ HTML &amp; CSS Project</div>
+    <h1>Image<br><em>Manipulation</em></h1>
+    <p>A polished demonstration of two essential frontend techniques — an interactive thumbnail gallery with a lightbox viewer, and a smooth auto-playing image slideshow.</p>
+    <div class="hero-btns">
+      <a href="#gallery" class="btn btn-primary">View Gallery ↓</a>
+      <a href="#slideshow" class="btn btn-outline">Start Slideshow</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    Scroll
+  </div>
+</section>
+
+<!-- ── GALLERY ── -->
+<section class="section gallery-section" id="gallery">
+  <div class="section-inner">
+    <div class="section-label"><span>01 — Gallery</span></div>
+    <h2 class="section-title fade-up">Click to Enlarge</h2>
+    <p class="section-desc fade-up">Hover over any thumbnail to reveal a preview, then click to open a full lightbox view with navigation.</p>
+
+    <div class="gallery-grid">
+
+      <div class="thumb-card fade-up" onclick="openLightbox(0)">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Mountain">
+        <div class="thumb-overlay"><span class="thumb-caption">Alpine Peaks</span></div>
+        <div class="thumb-zoom-icon">⊕</div>
+      </div>
+
+      <div class="thumb-card fade-up" onclick="openLightbox(1)">
+        <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&q=80" alt="Forest">
+        <div class="thumb-overlay"><span class="thumb-caption">Misty Forest</span></div>
+        <div class="thumb-zoom-icon">⊕</div>
+      </div>
+
+      <div class="thumb-card fade-up" onclick="openLightbox(2)">
+        <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=80" alt="Ocean">
+        <div class="thumb-overlay"><span class="thumb-caption">Ocean Calm</span></div>
+        <div class="thumb-zoom-icon">⊕</div>
+      </div>
+
+      <div class="thumb-card fade-up" onclick="openLightbox(3)">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80" alt="Valley">
+        <div class="thumb-overlay"><span class="thumb-caption">Valley Mist</span></div>
+        <div class="thumb-zoom-icon">⊕</div>
+      </div>
+
+      <div class="thumb-card fade-up" onclick="openLightbox(4)">
+        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600&q=80" alt="Stars">
+        <div class="thumb-overlay"><span class="thumb-caption">Starry Night</span></div>
+        <div class="thumb-zoom-icon">⊕</div>
+      </div>
+
+      <div class="thumb-card fade-up" onclick="openLightbox(5)">
+        <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=80" alt="Meadow">
+        <div class="thumb-overlay"><span class="thumb-caption">Green Meadow</span></div>
+        <div class="thumb-zoom-icon">⊕</div>
+      </div>
+
+      <div class="thumb-card fade-up" onclick="openLightbox(6)">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80" alt="Beach">
+        <div class="thumb-overlay"><span class="thumb-caption">Tropical Shore</span></div>
+        <div class="thumb-zoom-icon">⊕</div>
+      </div>
+
+      <div class="thumb-card fade-up" onclick="openLightbox(7)">
+        <img src="https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?w=600&q=80" alt="Desert">
+        <div class="thumb-overlay"><span class="thumb-caption">Desert Dunes</span></div>
+        <div class="thumb-zoom-icon">⊕</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightboxOnBg(event)">
+  <div class="lightbox-inner">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <button class="lightbox-nav lightbox-prev" onclick="navigateLightbox(-1)">‹</button>
+    <button class="lightbox-nav lightbox-next" onclick="navigateLightbox(1)">›</button>
+    <img id="lightbox-img" src="" alt="">
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── SLIDESHOW ── -->
+<section class="section slideshow-section" id="slideshow">
+  <div class="section-inner">
+    <div class="section-label"><span>02 — Slideshow</span></div>
+    <h2 class="section-title fade-up">Auto-Playing Slideshow</h2>
+    <p class="section-desc fade-up">Images transition automatically with a smooth fade every 4 seconds. Use the controls to pause or navigate manually.</p>
+
+    <div class="slideshow-wrapper fade-up">
+      <div class="slide active" id="slide-0">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=85" alt="Alpine">
+        <div class="slide-text">
+          <h3>Alpine Peaks</h3>
+          <p>The silence above the treeline — where sky meets stone.</p>
+        </div>
+      </div>
+      <div class="slide" id="slide-1">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=85" alt="Beach">
+        <div class="slide-text">
+          <h3>Tropical Shore</h3>
+          <p>Crystal-clear waters and the warmth of endless summer.</p>
+        </div>
+      </div>
+      <div class="slide" id="slide-2">
+        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200&q=85" alt="Stars">
+        <div class="slide-text">
+          <h3>Starry Night</h3>
+          <p>A universe of light painted across the darkest skies.</p>
+        </div>
+      </div>
+      <div class="slide" id="slide-3">
+        <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=85" alt="Forest">
+        <div class="slide-text">
+          <h3>Misty Forest</h3>
+          <p>Ancient trees veiled in morning mist and quiet wonder.</p>
+        </div>
+      </div>
+      <div class="slide" id="slide-4">
+        <img src="https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?w=1200&q=85" alt="Desert">
+        <div class="slide-text">
+          <h3>Desert Dunes</h3>
+          <p>Golden sands sculpted by wind into rippling waves.</p>
+        </div>
+      </div>
+
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- Indicators -->
+    <div class="slide-indicators" id="dots"></div>
+
+    <!-- Controls -->
+    <div class="slide-controls">
+      <button class="slide-btn" onclick="prevSlide()" title="Previous">‹</button>
+      <button class="slide-btn" id="play-pause-btn" onclick="togglePlayPause()" title="Pause">⏸</button>
+      <button class="slide-btn" onclick="nextSlide()" title="Next">›</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── FEATURE STRIP ── -->
+<section class="features-strip">
+  <div class="section-inner">
+    <div class="feature-item">
+      <span class="feature-icon">🖼️</span>
+      <h4>Lightbox Gallery</h4>
+      <p>Click any thumbnail to open a full-screen viewer with prev/next navigation.</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">▶️</span>
+      <h4>Auto Slideshow</h4>
+      <p>Images fade automatically every 4 seconds with a smooth CSS transition.</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">✨</span>
+      <h4>Hover Effects</h4>
+      <p>Thumbnails lift and reveal captions on hover with silky animations.</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">📱</span>
+      <h4>Fully Responsive</h4>
+      <p>Grid and slideshow adapt fluidly to any screen size or orientation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="logo">ImageLab</div>
+  <p>A frontend demo project exploring image interaction techniques.</p>
+  <p>Built with pure HTML, CSS &amp; vanilla JavaScript.</p>
+  <div class="footer-links">
+    <a href="#gallery">Gallery</a>
+    <a href="#slideshow">Slideshow</a>
+    <a href="mailto:hello@imagelab.dev">Contact</a>
+    <a href="#">GitHub</a>
+  </div>
+  <div class="copyright">© 2026 ImageLab · All images via Unsplash · Made with ♥ &amp; CSS</div>
+</footer>
+
+<script>
+  /* ── FADE-UP OBSERVER ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  /* ── GALLERY / LIGHTBOX ── */
+  const galleryData = [
+    { src: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=85', caption: 'Alpine Peaks — Where sky meets stone' },
+    { src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=85', caption: 'Misty Forest — Ancient trees in morning mist' },
+    { src: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1200&q=85', caption: 'Ocean Calm — Tranquil waters at dusk' },
+    { src: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=85', caption: 'Valley Mist — Soft light through mountain valleys' },
+    { src: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200&q=85', caption: 'Starry Night — A universe of light above' },
+    { src: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1200&q=85', caption: 'Green Meadow — Rolling hills in full bloom' },
+    { src: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=85', caption: 'Tropical Shore — Crystal waters and warm sand' },
+    { src: 'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?w=1200&q=85', caption: 'Desert Dunes — Sands sculpted by wind' },
+  ];
+  let currentIndex = 0;
+
+  function openLightbox(index) {
+    currentIndex = index;
+    updateLightbox();
+    document.getElementById('lightbox').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function updateLightbox() {
+    document.getElementById('lightbox-img').src = galleryData[currentIndex].src;
+    document.getElementById('lightbox-caption').textContent = galleryData[currentIndex].caption;
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function closeLightboxOnBg(e) {
+    if (e.target.id === 'lightbox') closeLightbox();
+  }
+
+  function navigateLightbox(dir) {
+    currentIndex = (currentIndex + dir + galleryData.length) % galleryData.length;
+    const img = document.getElementById('lightbox-img');
+    img.style.opacity = 0;
+    setTimeout(() => { updateLightbox(); img.style.opacity = 1; }, 220);
+    img.style.transition = 'opacity 0.2s';
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('lightbox').classList.contains('active')) {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') navigateLightbox(-1);
+      if (e.key === 'ArrowRight') navigateLightbox(1);
+    }
+  });
+
+  /* ── SLIDESHOW ── */
+  const totalSlides = 5;
+  let currentSlide = 0;
+  let isPlaying = true;
+  let slideInterval;
+
+  // Build dots
+  const dotsContainer = document.getElementById('dots');
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  }
+
+  function goToSlide(n) {
+    document.getElementById('slide-' + currentSlide).classList.remove('active');
+    document.querySelectorAll('.dot')[currentSlide].classList.remove('active');
+    currentSlide = (n + totalSlides) % totalSlides;
+    document.getElementById('slide-' + currentSlide).classList.add('active');
+    document.querySelectorAll('.dot')[currentSlide].classList.add('active');
+    resetProgress();
+  }
+
+  function nextSlide() { goToSlide(currentSlide + 1); }
+  function prevSlide() { goToSlide(currentSlide - 1); }
+
+  function resetProgress() {
+    const pb = document.getElementById('progress-bar');
+    pb.style.animation = 'none';
+    pb.offsetHeight; // reflow
+    pb.style.animation = 'progress 4s linear infinite';
+  }
+
+  function startAutoPlay() {
+    slideInterval = setInterval(nextSlide, 4000);
+  }
+
+  function togglePlayPause() {
+    const btn = document.getElementById('play-pause-btn');
+    const pb = document.getElementById('progress-bar');
+    if (isPlaying) {
+      clearInterval(slideInterval);
+      btn.textContent = '▶';
+      pb.style.animationPlayState = 'paused';
+    } else {
+      startAutoPlay();
+      btn.textContent = '⏸';
+      pb.style.animationPlayState = 'running';
+    }
+    isPlaying = !isPlaying;
+  }
+
+  startAutoPlay();
+</script>
+</body>
+</html>
